@@ -1,0 +1,312 @@
+ <style>
+     /* ОСНОВНЫЕ СТИЛИ ВСЕГО ПРИЛОЖЕНИЯ */
+     * {
+         margin: 0;
+         padding: 0;
+         box-sizing: border-box;
+     }
+
+     body {
+         display: flex;
+         justify-content: center;
+         align-items: center;
+         min-height: 100vh;
+         background: #f0f0f0;
+         font-family: 'Inter', sans-serif;
+         padding: 20px;
+     }
+
+     .app-container {
+         width: 393px;
+         height: 852px;
+         position: relative;
+         overflow: hidden;
+         border-radius: 40px;
+         box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+         background: white;
+     }
+
+     .screen {
+         display: none;
+         width: 100%;
+         height: 100%;
+         position: absolute;
+         top: 0;
+         left: 0;
+     }
+
+     .screen.active {
+         display: block;
+     }
+
+     .mobile-frame {
+         width: 100%;
+         height: 100%;
+         background: linear-gradient(180deg, #A8ABBA 0%, #8696BB 50%, #6F79A7 100%);
+         display: flex;
+         flex-direction: column;
+         align-items: center;
+         position: relative;
+         padding-bottom: 80px;
+         overflow-y: auto;
+     }
+
+     .bottom-nav {
+         position: fixed;;
+         bottom: 20px;
+         left: 50%;
+         transform: translateX(-50%);
+         width: 311px;
+         height: 60px;
+         background: rgba(255, 255, 255, 0.1);
+         backdrop-filter: blur(10px);
+         border-radius: 30px;
+         display: flex;
+         justify-content: space-around;
+         align-items: center;
+         padding: 0 40px;
+         border: 1px solid rgba(255, 255, 255, 0.2);
+         z-index: 100;
+     }
+
+     .nav-icon {
+         width: 40px;
+         height: 40px;
+         display: flex;
+         align-items: center;
+         justify-content: center;
+         cursor: pointer;
+         border-radius: 50%;
+         transition: all 0.2s;
+         color: white;
+         font-size: 20px;
+     }
+
+     .click-animation {
+         transition: all 0.15s ease;
+     }
+
+     .click-animation:active {
+         transform: scale(0.95);
+         opacity: 0.8;
+     }
+
+     .scrollable-list {
+         overflow-y: auto;
+         width: 100%;
+         display: flex;
+         flex-direction: column;
+         align-items: center;
+     }
+
+     .scrollable-list::-webkit-scrollbar {
+         width: 6px;
+     }
+
+     .scrollable-list::-webkit-scrollbar-track {
+         background: rgba(104, 114, 163, 0.03);
+         border-radius: 3px;
+     }
+
+     .scrollable-list::-webkit-scrollbar-thumb {
+         background: rgba(104, 114, 163, 0.12);
+         border-radius: 3px;
+     }
+             /* ПРОЗРАЧНЫЙ СКРОЛЛ ДЛЯ ВСЕХ ЭЛЕМЕНТОВ */
+     *::-webkit-scrollbar {
+         width: 4px;
+     }
+
+     *::-webkit-scrollbar-track {
+         background: rgba(255, 255, 255, 0.05);
+         border-radius: 2px;
+     }
+
+     *::-webkit-scrollbar-thumb {
+         background: rgba(255, 255, 255, 0.15);
+         border-radius: 2px;
+     }
+
+     /* ДЛЯ БЕЛЫХ КОНТЕЙНЕРОВ (чтобы ползунок был виден на белом фоне) */
+     #diseasesListContainer::-webkit-scrollbar-track,
+     #pillsListContainer::-webkit-scrollbar-track,
+     #specialistsListContainer::-webkit-scrollbar-track,
+     .detail-card-scroll::-webkit-scrollbar-track {
+         background: rgba(0, 0, 0, 0.05);
+     }
+
+     #diseasesListContainer::-webkit-scrollbar-thumb,
+     #pillsListContainer::-webkit-scrollbar-thumb,
+     #specialistsListContainer::-webkit-scrollbar-thumb,
+     .detail-card-scroll::-webkit-scrollbar-thumb {
+         background: rgba(0, 0, 0, 0.15);
+     }
+
+     /* Стиль для карточек заболеваний (белые, красивые) */
+     .disease-item {
+         width: 340px;
+         background: white;
+         border-radius: 20px;
+         padding: 16px;
+         margin-bottom: 12px;
+         cursor: pointer;
+         transition: all 0.2s ease;
+         box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+     }
+
+     .disease-item:active {
+         transform: scale(0.98);
+     }
+
+     .disease-name {
+         color: #5A669E;
+         font-size: 18px;
+         font-weight: 700;
+         margin-bottom: 6px;
+     }
+
+     .disease-code {
+         color: #8696BB;
+         font-size: 12px;
+         font-weight: 500;
+         margin-bottom: 8px;
+     }
+
+     .disease-desc {
+         color: #4a4a6a;
+         font-size: 13px;
+         line-height: 1.4;
+         margin-bottom: 10px;
+     }
+
+     .disease-tag {
+         display: inline-block;
+         background: #6F79A7;
+         color: white;
+         font-size: 10px;
+         padding: 3px 8px;
+         border-radius: 12px;
+         margin-right: 6px;
+     }
+
+     /* Стиль для детальной карточки */
+     .detail-card-scroll {
+         width: calc(100% - 40px);  /* ← ширина с отступами по бокам */
+         max-width: 360px;          /* ← чтобы не была слишком широкой */
+         background: rgba(255, 255, 255, 0.4);
+         border-radius: 20px;
+         padding: 18px;
+         margin: 0 auto 10px auto;   /* ← центрирование + отступ снизу */
+         display: flex;
+         flex-direction: column;
+         gap: 8px;
+         flex: 1;
+         overflow-y: auto;
+         max-height: 620px;
+     }
+
+     .detail-title {
+         color: #6872A3;
+         font-size: 22px;
+         font-weight: 600;
+     }
+
+     .detail-subtitle {
+         color: #6872A3;
+         font-size: 14px;
+         font-weight: 400;
+     }
+
+     .detail-section {
+         color: #6872A3;
+         font-size: 13px;
+         font-weight: 400;
+         line-height: 1.3;
+     }
+
+     .detail-section-title {
+         font-weight: 600;
+         display: block;
+         margin-bottom: 4px;
+     }
+
+     /* Стили для медикаментов и специалистов */
+     .list-item {
+         width: 340px;
+         background: white;
+         border-radius: 15px;
+         padding: 12px 15px;
+         margin-bottom: 10px;
+         cursor: pointer;
+         box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+     }
+
+     .list-item-name {
+         color: #5A669E;
+         font-size: 18px;
+         font-weight: 600;
+     }
+
+     .list-item-desc {
+         color: #8696BB;
+         font-size: 13px;
+         margin-top: 4px;
+     }
+
+     .alphabet-panel {
+         width: 340px;
+         padding: 10px;
+         background: rgba(255,255,255,0.15);
+         border-radius: 20px;
+         margin: 10px auto;
+         display: flex;
+         flex-wrap: wrap;
+         justify-content: center;
+         gap: 8px;
+     }
+
+     .alphabet-letter {
+         color: white;
+         font-size: 18px;
+         cursor: pointer;
+         width: 32px;
+         text-align: center;
+         padding: 4px 0;
+         border-radius: 50%;
+     }
+     /* УБИРАЕМ ГОРИЗОНТАЛЬНЫЙ СКРОЛЛ */
+     html, body {
+         overflow-x: hidden;
+         width: 100%;
+     }
+
+     .scrollable-list,
+     .mobile-frame,
+     .screen,
+     #diseasesListContainer,
+     #pillsListContainer,
+     #specialistsListContainer,
+     .detail-card-scroll {
+         overflow-x: hidden !important;
+     }
+
+     .disease-name,
+     .disease-code,
+     .disease-desc,
+     .list-item-name,
+     .list-item-desc,
+     .detail-section,
+     .detail-title {
+         word-wrap: break-word;
+         word-break: break-word;
+         white-space: normal;
+     }
+
+     .disease-item,
+     .list-item {
+         max-width: 100%;
+         box-sizing: border-box;
+     }
+
+ </style> 
+ 
